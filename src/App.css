@@ -1,0 +1,77 @@
+@import "tailwindcss";
+body{
+  margin:0;
+  padding: 0;
+  box-sizing: border-box;
+
+  font-family: Arial, sans-serif;
+}
+
+@theme {
+  --animate-float: float 5s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0) rotateX(0deg) rotateY(0deg);
+    }
+
+    50% {
+      transform: translateY(-18px) rotateX(2deg) rotateY(-2deg);
+    }
+  }
+}
+
+
+
+/* =====================================
+   PREMIUM LUXURY SCROLLBAR
+===================================== */
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 8px;
+}
+
+/* Scrollbar Track */
+::-webkit-scrollbar-track {
+  background: #080808;
+  border-radius: 20px;
+}
+
+/* Scrollbar Thumb */
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #f97316 0%,
+    #ea580c 45%,
+    #9333ea 100%
+  );
+  border-radius: 20px;
+  border: 2px solid #080808;
+  transition: all 0.3s ease;
+}
+
+/* Hover Effect */
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    #fb923c 0%,
+    #f97316 45%,
+    #a855f7 100%
+  );
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.6);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #f97316 #080808;
+}
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+
