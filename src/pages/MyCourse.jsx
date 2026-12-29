@@ -2,9 +2,11 @@
 import React from 'react'
 import { CourseData } from '../context/CourseContext'
 import MyEnrollCard from '../components/MyEnrollCard';
+import { useNavigate } from 'react-router-dom';
 
 const MyCourse = () => {
     const { mycourse } = CourseData();
+    const navigate = useNavigate();
 
     console.log(mycourse)
   return (
