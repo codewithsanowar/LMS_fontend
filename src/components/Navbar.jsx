@@ -274,7 +274,7 @@ const Navbar = ({ isAuth }) => {
               ) : (
                 <button
                   to="/profile"
-                  onClick={() => setProfileOpen(false)}
+                 onClick={() => navigate(`/admin/dashboard`)}
                    className="flex items-center justify-center gap-2 w-full border border-gray-400 rounded-lg py-3 text-sm font-medium hover:bg-gray-50"
                 >
                   <Settings size={17} />

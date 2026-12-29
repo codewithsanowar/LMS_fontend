@@ -2,11 +2,12 @@
 import React from 'react'
 import { CourseData } from '../context/CourseContext'
 import MyEnrollCard from '../components/MyEnrollCard';
+import { useNavigate } from 'react-router-dom';
 
 const MyCourse = () => {
     const { mycourse } = CourseData();
+    const navigate = useNavigate();
 
-    console.log(mycourse)
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-[#080808] px-4 md:px-10 py-10">
 
@@ -68,7 +69,7 @@ const MyCourse = () => {
             No courses enrolled yet
           </p>
           <button
-            onClick={() => (window.location.href = "/courses")}
+            onClick={() => navigate("/courses")}
             className="mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
           >
             Browse Courses
