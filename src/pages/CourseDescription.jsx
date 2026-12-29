@@ -697,7 +697,7 @@ const CourseDescription = ({ user }) => {
                         <button
                           onClick={checkoutHandler}
                           disabled={loading}
-                          className="w-full py-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all duration-300 hover:-translate-y-0.5 shadow-lg shadow-blue-500/20 disabled:opacity-60"
+                          className="w-full py-4 cursor-pointer rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all duration-300 hover:-translate-y-0.5 shadow-lg shadow-blue-500/20 disabled:opacity-60"
                         >
                           Enroll Now
                         </button>

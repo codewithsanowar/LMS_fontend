@@ -62,21 +62,21 @@ const Home = () => {
           <span className="text-orange-400">
             <TypeAnimation
               sequence={[
-                "Data Science",
+                "Data Science & GenAI",
                 2000,
-                "Web Development",
-                2000,
-                "Learn C++",
+                "Full-Stack Web Dev",
                 2000,
                 "Machine Learning",
                 2000,
                 "C Programming",
                 2000,
-                "Python",
+                "Python & AI",
+                2000,
+                "C++ & DSA",
                 2000,
                 "Java",
                 2000,
-                "DSA",
+                "React & Next.js",
                 2000,
               ]}
               speed={50}

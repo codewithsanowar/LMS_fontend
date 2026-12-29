@@ -107,7 +107,7 @@ const CourseCard = ({ course }) => {
               user.role === "admin" ? (
                 <button
                   onClick={() => navigate(`/course/study/${course._id}`)}
-                  className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 rounded-md text-xs sm:text-sm font-medium transition"
+                  className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 cursor-pointer rounded-md text-xs sm:text-sm font-medium transition"
                 >
                   Study
                 </button>
@@ -116,14 +116,14 @@ const CourseCard = ({ course }) => {
                 ) ? (
                 <button
                   onClick={() => navigate(`/course/${course._id}`)}
-                  className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 rounded-md text-lg sm:text-sm font-semibold transition"
+                  className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 cursor-pointer rounded-md text-lg sm:text-sm font-semibold transition"
                 >
                   Continue Learning
                 </button>
               ) : (
                 <button
                   onClick={() => navigate(`/course/${course._id}`)}
-                  className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 rounded-md text-lg sm:text-sm font-semibold transition"
+                  className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 cursor-pointer rounded-md text-lg sm:text-sm font-semibold transition"
                 >
                   View Course
                 </button>
@@ -131,7 +131,7 @@ const CourseCard = ({ course }) => {
             ) : (
               <button
                 onClick={() => navigate(`/course/${course._id}`)}
-                className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 rounded-md text-lg sm:text-sm font-semibold transition"
+                className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 cursor-pointer rounded-md text-lg sm:text-sm font-semibold transition"
               >
                 View Course
               </button>
@@ -143,7 +143,7 @@ const CourseCard = ({ course }) => {
             <button
               type="button"
               onClick={() => deleteHandler(course._id)}
-              className="mt-2 w-full bg-gray-200 hover:bg-gray-300 text-red-600 py-2.5 rounded-md text-xs sm:text-sm font-medium transition"
+              className="mt-2 w-full bg-gray-200 hover:bg-gray-300 cursor-pointer text-red-600 py-2.5 rounded-md text-xs sm:text-sm font-medium transition"
             >
               <Trash2 className="inline-block w-4 h-4 mr-2" />
               Delete

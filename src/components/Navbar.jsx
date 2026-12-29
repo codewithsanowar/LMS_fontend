@@ -66,12 +66,12 @@ const Navbar = ({ isAuth }) => {
           </nav>
 
           {/* DESKTOP ACTIONS */}
-          <div className="hidden lg:flex items-center gap-7">
+          <div className="hidden lg:flex items-center gap-7 ">
             {isAuth ? (
               <div className="relative">
                 <button
                   onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex items-center gap-2 rounded-full border border-white/20 px-3 py-2 hover:bg-white/10 transition"
+                  className="flex items-center cursor-pointer gap-2 rounded-full border border-white/20 px-3 py-2 hover:bg-white/10 transition"
                 >
                   {user.profilePic || user.avatar ? (
                     <img
@@ -273,7 +273,6 @@ const Navbar = ({ isAuth }) => {
                 </button>
               ) : (
                 <button
-                  to="/profile"
                  onClick={() => navigate(`/admin/dashboard`)}
                    className="flex items-center justify-center gap-2 w-full border border-gray-400 rounded-lg py-3 text-sm font-medium hover:bg-gray-50"
                 >

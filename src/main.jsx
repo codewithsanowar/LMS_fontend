@@ -6,12 +6,16 @@ import { CourseContextProvider } from "./context/CourseContext.jsx";
 
 export const server = "http://localhost:5000";
 
-createRoot(document.getElementById("root")).render(
+const rootElement = document.getElementById("root");
+
+const root = createRoot(rootElement);
+
+root.render(
   <StrictMode>
     <UserContextProvider>
       <CourseContextProvider>
         <App />
       </CourseContextProvider>
     </UserContextProvider>
-  </StrictMode>,
+  </StrictMode>
 );

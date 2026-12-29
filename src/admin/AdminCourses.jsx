@@ -199,7 +199,7 @@ const AdminCourses = ({ user }) => {
 
           <button
             onClick={() => setOpen(true)}
-            className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white font-bold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-[1.03] transition-all duration-300"
+            className="flex items-center justify-center gap-2 cursor-pointer px-5 py-3 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white font-bold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-[1.03] transition-all duration-300"
           >
             <Plus size={20} />
             Add New Course
@@ -577,7 +577,7 @@ const AdminCourses = ({ user }) => {
                 <button
                   type="submit"
                   disabled={btnLoading}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white font-bold shadow-lg shadow-orange-500/20 hover:from-orange-500 hover:to-purple-600 hover:shadow-orange-500/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex cursor-pointer items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white font-bold shadow-lg shadow-orange-500/20 hover:from-orange-500 hover:to-purple-600 hover:shadow-orange-500/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {btnLoading ? (
                     <>

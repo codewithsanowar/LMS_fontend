@@ -448,7 +448,7 @@ const deleteChapterHandler = async (id) => {
               <div className="flex gap-3">
                 <button
                   type="submit"
-                  className="flex-1 bg-gradient-to-r from-orange-600 to-orange-500 text-white py-3 rounded-xl font-bold hover:from-orange-500 hover:to-purple-600 transition-all duration-300"
+                  className="flex-1 cursor-pointer bg-gradient-to-r from-orange-600 to-orange-500 text-white py-3 rounded-xl font-bold hover:from-orange-500 hover:to-purple-600 transition-all duration-300"
                 >
                   Add Chapter
                 </button>
@@ -471,7 +471,7 @@ const deleteChapterHandler = async (id) => {
       {showLecturePopup && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
           <div className="bg-[#171717] border border-white/10 w-full max-w-md rounded-2xl p-6 shadow-2xl shadow-orange-500/10 max-h-[90vh] overflow-y-auto">
-            <h2 className="font-bold mb-5 text-xl text-white">Add Lecture</h2>
+            <h2 className="font-bold mb-5 cursor-pointer text-xl text-white">Add Lecture</h2>
 
             <form onSubmit={submitHandles} className="space-y-4">
               <input
@@ -652,7 +652,7 @@ const deleteChapterHandler = async (id) => {
               {user?.role === "admin" && (
                 <button
                   onClick={() => setShowChapter(true)}
-                  className="w-full mb-4 bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-purple-600 text-white font-bold py-3 px-4 rounded-xl transition-all duration-300 shadow-[0_5px_25px_rgba(255,90,31,0.2)] hover:shadow-[0_5px_30px_rgba(255,90,31,0.35)] hover:-translate-y-0.5"
+                  className="w-full mb-4 bg-gradient-to-r cursor-pointer from-orange-600 to-orange-500 hover:from-orange-500 hover:to-purple-600 text-white font-bold py-3 px-4 rounded-xl transition-all duration-300 shadow-[0_5px_25px_rgba(255,90,31,0.2)] hover:shadow-[0_5px_30px_rgba(255,90,31,0.35)] hover:-translate-y-0.5"
                 >
                   + Add New Chapter
                 </button>
@@ -722,7 +722,7 @@ const deleteChapterHandler = async (id) => {
                                   }}
                                   className="bg-red-500/10 text-red-400 border border-red-500/20 p-1.5 rounded-lg hover:bg-red-500 hover:text-white transition"
                                 >
-                                  <RiDeleteBin6Line className="h-5 w-5" />
+                                  <RiDeleteBin6Line className="h-5 cursor-pointer w-5" />
                                 </button>
                               )}
 
@@ -734,9 +734,9 @@ const deleteChapterHandler = async (id) => {
                                     setSelectedChapter(ch._id);
                                     setShowLecturePopup(true);
                                   }}
-                                  className="bg-gradient-to-r from-orange-600 to-orange-500 text-white p-1.5 rounded-lg hover:from-orange-500 hover:to-purple-500 transition shadow-lg"
+                                  className="bg-gradient-to-r cursor-pointer from-orange-600 to-orange-500 text-white p-1.5 rounded-lg hover:from-orange-500 hover:to-purple-500 transition shadow-lg"
                                 >
-                                  <CiCirclePlus className="h-5 w-5" />
+                                  <CiCirclePlus className="h-5 cursor-pointer w-5" />
                                 </button>
                               )}
 
