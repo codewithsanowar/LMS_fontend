@@ -26,7 +26,11 @@ export const UserContextProvider = ({ children }) => {
 
   // COMMON ERROR HANDLER
   const getErrorMessage = (error, fallback) => {
-    return error.response?.data?.message || error.message || fallback;
+    return (
+      error.response?.data?.message ||
+      error.message ||
+      fallback
+    );
   };
 
   // REGISTER USER
@@ -37,23 +41,24 @@ export const UserContextProvider = ({ children }) => {
     setBtnLoading(true);
 
     try {
-      const res = await axios.post(
+      const { data } = await axios.post(
         `${server}/api/user/register`,
         {
-          name,
-          email,
+          name: name.trim(),
+          email: email.trim(),
           password,
         },
-        {
-          timeout: 30000,
-        },
+        { timeout: 15000 }
       );
 
       if (!data?.activationToken) {
         throw new Error("Activation token was not received.");
       }
 
-      localStorage.setItem("activationToken", data.activationToken);
+      localStorage.setItem(
+        "activationToken",
+        data.activationToken
+      );
 
       toast.success(data.message || "Registration successful!");
       navigate("/verify");
@@ -61,7 +66,7 @@ export const UserContextProvider = ({ children }) => {
       console.error("Register User Error:", error);
 
       toast.error(
-        getErrorMessage(error, "Unable to register. Please try again."),
+        getErrorMessage(error, "Unable to register. Please try again.")
       );
     } finally {
       actionLockRef.current = false;
@@ -70,7 +75,12 @@ export const UserContextProvider = ({ children }) => {
   };
 
   // LOGIN USER
-  const loginUser = async (email, password, navigate, fetchMyCourse) => {
+  const loginUser = async (
+    email,
+    password,
+    navigate,
+    fetchMyCourse
+  ) => {
     if (actionLockRef.current) return;
 
     actionLockRef.current = true;
@@ -83,7 +93,7 @@ export const UserContextProvider = ({ children }) => {
           email: email.trim(),
           password,
         },
-        { timeout: 15000 },
+        { timeout: 15000 }
       );
 
       if (!data?.token || !data?.user) {
@@ -110,7 +120,9 @@ export const UserContextProvider = ({ children }) => {
     } catch (error) {
       console.error("Login User Error:", error);
 
-      toast.error(getErrorMessage(error, "Login failed. Please try again."));
+      toast.error(
+        getErrorMessage(error, "Login failed. Please try again.")
+      );
     } finally {
       actionLockRef.current = false;
       setBtnLoading(false);
@@ -124,7 +136,9 @@ export const UserContextProvider = ({ children }) => {
     const activationToken = localStorage.getItem("activationToken");
 
     if (!activationToken) {
-      toast.error("Activation session expired. Please register again.");
+      toast.error(
+        "Activation session expired. Please register again."
+      );
 
       navigate("/register");
       return;
@@ -140,19 +154,24 @@ export const UserContextProvider = ({ children }) => {
           otp,
           activationToken,
         },
-        { timeout: 15000 },
+        { timeout: 15000 }
       );
 
       localStorage.removeItem("activationToken");
 
-      toast.success(data.message || "Account verified successfully!");
+      toast.success(
+        data.message || "Account verified successfully!"
+      );
 
       navigate("/login");
     } catch (error) {
       console.error("Verify OTP Error:", error);
 
       toast.error(
-        getErrorMessage(error, "OTP verification failed. Please try again."),
+        getErrorMessage(
+          error,
+          "OTP verification failed. Please try again."
+        )
       );
     } finally {
       actionLockRef.current = false;
@@ -177,11 +196,14 @@ export const UserContextProvider = ({ children }) => {
       setLoading(true);
       setAuthError(null);
 
-      const { data } = await axios.get(`${server}/api/user/me`, {
-        headers: { token },
-        timeout: 15000,
-        signal,
-      });
+      const { data } = await axios.get(
+        `${server}/api/user/me`,
+        {
+          headers: { token },
+          timeout: 15000,
+          signal,
+        }
+      );
 
       if (requestId !== authRequestRef.current) return;
 
@@ -212,12 +234,22 @@ export const UserContextProvider = ({ children }) => {
         setUser(null);
         setIsAuth(false);
 
-        setAuthError("Your session has expired. Please login again.");
+        setAuthError(
+          "Your session has expired. Please login again."
+        );
       } else {
-        setAuthError(getErrorMessage(error, "Unable to verify your session."));
+        setAuthError(
+          getErrorMessage(
+            error,
+            "Unable to verify your session."
+          )
+        );
       }
     } finally {
-      if (requestId === authRequestRef.current && !signal?.aborted) {
+      if (
+        requestId === authRequestRef.current &&
+        !signal?.aborted
+      ) {
         setLoading(false);
       }
     }
@@ -286,7 +318,9 @@ export const UserData = () => {
   const context = useContext(UserContext);
 
   if (!context) {
-    throw new Error("UserData must be used inside UserContextProvider.");
+    throw new Error(
+      "UserData must be used inside UserContextProvider."
+    );
   }
 
   return context;
