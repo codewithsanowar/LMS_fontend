@@ -2,10 +2,8 @@ import React, { useState } from "react";
 import {
   Menu,
   X,
-  User,
   Settings,
   LogOut,
-  Phone,
   ChevronDown,
   Code2,
 } from "lucide-react";

@@ -5,10 +5,11 @@ import { Eye, EyeOff, Mail, Lock, Code2, Loader2 } from "lucide-react";
 
 import { UserData } from "../../context/UserContext";
 import { CourseData } from "../../context/CourseContext";
+import usePageTitle from "../../hooks/usePageTitle";
 
 const Login = () => {
   const navigate = useNavigate();
-
+  usePageTitle("Login");
   const { btnLoading, loginUser } = UserData();
 
   const [showPassword, setShowPassword] = useState(false);

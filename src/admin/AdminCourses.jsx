@@ -6,7 +6,8 @@ import { CourseData } from "../context/CourseContext";
 import CourseCard from "../components/CourseCard";
 import toast from "react-hot-toast";
 import axios from "axios";
-import { server } from "../main";
+
+
 import {
   X,
   Plus,
@@ -18,6 +19,7 @@ import {
   Sparkles,
   GraduationCap,
 } from "lucide-react";
+import { server } from "../config";
 
 const AdminCourses = ({ user }) => {
   const navigate = useNavigate();
@@ -26,23 +28,38 @@ const AdminCourses = ({ user }) => {
   const [open, setOpen] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
 
-  // Form states
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("");
-  const [createdBy, setCreatedBy] = useState("");
-  const [duration, setDuration] = useState("");
-  const [language, setLanguage] = useState("");
-  const [price, setPrice] = useState("");
-  const [oldprice, setOldprice] = useState("");
+  // Form state
+  const initialForm = {
+    title: "",
+    description: "",
+    category: "",
+    createdBy: "",
+    duration: "",
+    language: "",
+    price: "",
+    oldprice: "",
+  };
 
-  // File states
+  const [form, setForm] = useState(initialForm);
+
+  // File state
   const [image, setImage] = useState(null);
   const [video, setVideo] = useState(null);
+
   const [imagePrev, setImagePrev] = useState("");
   const [videoPrev, setVideoPrev] = useState("");
 
-  // Image preview URL
+  // Input handler
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // Image preview
   useEffect(() => {
     if (!image) {
       setImagePrev("");
@@ -55,7 +72,7 @@ const AdminCourses = ({ user }) => {
     return () => URL.revokeObjectURL(url);
   }, [image]);
 
-  // Video preview URL
+  // Video preview
   useEffect(() => {
     if (!video) {
       setVideoPrev("");
@@ -71,51 +88,112 @@ const AdminCourses = ({ user }) => {
   // Admin protection
   useEffect(() => {
     if (user && user.role !== "admin") {
-      navigate("/");
+      navigate("/", { replace: true });
     }
   }, [user, navigate]);
 
+  // Don't render for non-admin users
   if (user && user.role !== "admin") return null;
 
   // Reset form
   const resetForm = () => {
-    setTitle("");
-    setDescription("");
-    setCategory("");
-    setCreatedBy("");
-    setDuration("");
-    setLanguage("");
-    setPrice("");
-    setOldprice("");
+    setForm(initialForm);
     setImage(null);
     setVideo(null);
   };
 
-  // Submit handler
+  // Close modal
+  const closeModal = () => {
+    if (btnLoading) return;
+
+    setOpen(false);
+    resetForm();
+  };
+
+  // File validation
+  const validateFiles = () => {
+    if (!image) {
+      toast.error("Please select a course image");
+      return false;
+    }
+
+    if (!image.type.startsWith("image/")) {
+      toast.error("Please select a valid image");
+      return false;
+    }
+
+    if (!video) {
+      toast.error("Please select a course video");
+      return false;
+    }
+
+    const allowedVideoTypes = [
+      "video/mp4",
+      "video/webm",
+      "video/quicktime",
+    ];
+
+    if (!allowedVideoTypes.includes(video.type)) {
+      toast.error("Only MP4, WEBM and MOV videos are allowed");
+      return false;
+    }
+
+    return true;
+  };
+
+  // Submit course
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (btnLoading) return;
 
-    if (!image) {
-      toast.error("Please select a course image");
+    const {
+      title,
+      description,
+      category,
+      createdBy,
+      duration,
+      language,
+      price,
+      oldprice,
+    } = form;
+
+    // Validate required fields
+    if (
+      !title.trim() ||
+      !description.trim() ||
+      !category.trim() ||
+      !createdBy.trim() ||
+      !duration.trim() ||
+      !language.trim()
+    ) {
+      toast.error("Please fill in all required fields");
       return;
     }
 
-    if (!video) {
-      toast.error("Please select a course video");
+    // Validate prices
+    const currentPrice = Number(price);
+    const previousPrice = Number(oldprice);
+
+    if (
+      price === "" ||
+      oldprice === "" ||
+      !Number.isFinite(currentPrice) ||
+      !Number.isFinite(previousPrice) ||
+      currentPrice <= 0 ||
+      previousPrice <= 0
+    ) {
+      toast.error("Please enter valid course prices");
       return;
     }
 
-    if (Number(price) < 0 || Number(oldprice) < Number(price)) {
-      toast.error("Old price must be greater than or equal to current price");
+    if (previousPrice < currentPrice) {
+      toast.error("Old price must be greater than current price");
       return;
     }
 
-    if (Number(price) <= 0 || Number(oldprice) <= 0) {
-      toast.error("Please enter valid prices");
-      return;
-    }
+    // Validate files
+    if (!validateFiles()) return;
 
     try {
       setBtnLoading(true);
@@ -126,26 +204,36 @@ const AdminCourses = ({ user }) => {
       myForm.append("description", description.trim());
       myForm.append("category", category.trim());
       myForm.append("createdBy", createdBy.trim());
-      myForm.append("duration", duration);
+      myForm.append("duration", duration.trim());
       myForm.append("language", language.trim());
-      myForm.append("price", price);
-      myForm.append("oldprice", oldprice);
+      myForm.append("price", String(currentPrice));
+      myForm.append("oldprice", String(previousPrice));
 
-      // Both files are required by backend
       myForm.append("image", image);
       myForm.append("video", video);
+
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        toast.error("Please login again");
+        navigate("/login");
+        return;
+      }
 
       const { data } = await axios.post(
         `${server}/api/course/new`,
         myForm,
         {
           headers: {
-            token: localStorage.getItem("token"),
+            token,
           },
+          timeout: 120000,
         }
       );
 
-      toast.success(data.message || "Course created successfully");
+      toast.success(
+        data.message || "Course created successfully"
+      );
 
       await fetchCourses();
 
@@ -153,27 +241,27 @@ const AdminCourses = ({ user }) => {
       setOpen(false);
 
     } catch (error) {
-      console.error("Create course error:", error);
+      console.error("Create Course Error:", error);
 
-      toast.error(
-        error.response?.data?.message || "Unable to create course"
-      );
+      const message =
+        error.response?.data?.message ||
+        (error.code === "ECONNABORTED"
+          ? "Upload timed out. Please try again."
+          : "Unable to create course. Please try again.");
+
+      toast.error(message);
+
     } finally {
       setBtnLoading(false);
     }
   };
 
+  // Styling
   const inputClass =
-    "w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none transition-all duration-300 focus:border-orange-500/60 focus:ring-2 focus:ring-orange-500/10";
+    "w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none transition-all duration-300 focus:border-orange-500/60 focus:ring-2 focus:ring-orange-500/10 disabled:opacity-50";
 
   const labelClass =
     "block text-sm font-semibold text-gray-300 mb-2";
-
-  const closeModal = () => {
-    if (btnLoading) return;
-    setOpen(false);
-    resetForm();
-  };
 
   return (
     <Layout>
@@ -198,6 +286,7 @@ const AdminCourses = ({ user }) => {
           </div>
 
           <button
+            type="button"
             onClick={() => setOpen(true)}
             className="flex items-center justify-center gap-2 cursor-pointer px-5 py-3 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white font-bold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-[1.03] transition-all duration-300"
           >
@@ -209,6 +298,7 @@ const AdminCourses = ({ user }) => {
 
         {/* Course Summary */}
         <div className="flex items-center gap-4 p-4 rounded-2xl border border-white/10 bg-white/[0.03]">
+
           <div className="h-12 w-12 rounded-xl bg-orange-500/10 flex items-center justify-center">
             <BookOpen size={25} className="text-orange-400" />
           </div>
@@ -217,14 +307,17 @@ const AdminCourses = ({ user }) => {
             <p className="text-gray-400 text-xs font-medium">
               Total Courses
             </p>
+
             <h2 className="text-2xl font-extrabold text-white">
               {courses?.length || 0}
             </h2>
           </div>
+
         </div>
 
-        {/* Courses Grid */}
+        {/* Courses */}
         <div>
+
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg sm:text-xl font-bold text-white">
               Your Courses
@@ -237,7 +330,7 @@ const AdminCourses = ({ user }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5">
 
-            {courses && courses.length > 0 ? (
+            {courses?.length > 0 ? (
               courses.map((course) => (
                 <div
                   key={course._id}
@@ -265,6 +358,7 @@ const AdminCourses = ({ user }) => {
                 </p>
 
                 <button
+                  type="button"
                   onClick={() => setOpen(true)}
                   className="mt-5 px-5 py-2.5 rounded-xl bg-orange-500 text-white font-semibold hover:bg-orange-600 transition"
                 >
@@ -279,7 +373,7 @@ const AdminCourses = ({ user }) => {
 
       </div>
 
-      {/* ADD COURSE MODAL */}
+      {/* Create Course Modal */}
       {open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5">
 
@@ -292,13 +386,14 @@ const AdminCourses = ({ user }) => {
           {/* Modal */}
           <div className="relative z-10 w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#101012] shadow-2xl shadow-black/60">
 
-            {/* Modal Background Glow */}
+            {/* Background Glow */}
             <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-orange-500/10 to-transparent pointer-events-none" />
 
             {/* Modal Header */}
             <div className="sticky top-0 z-20 flex items-center justify-between p-5 sm:p-6 border-b border-white/10 bg-[#101012]/95 backdrop-blur-xl">
 
               <div className="flex items-center gap-3">
+
                 <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-orange-500 to-purple-600 flex items-center justify-center">
                   <BookOpen size={23} className="text-white" />
                 </div>
@@ -307,10 +402,12 @@ const AdminCourses = ({ user }) => {
                   <h2 className="text-lg sm:text-xl font-bold text-white">
                     Create New Course
                   </h2>
+
                   <p className="text-xs text-gray-500 mt-1">
                     Add your course information below
                   </p>
                 </div>
+
               </div>
 
               <button
@@ -325,31 +422,46 @@ const AdminCourses = ({ user }) => {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="relative p-5 sm:p-6 space-y-5">
+            <form
+              onSubmit={handleSubmit}
+              className="relative p-5 sm:p-6 space-y-5"
+            >
 
-              {/* Course Title */}
+              {/* Title */}
               <div>
-                <label className={labelClass}>Course Title *</label>
+                <label className={labelClass}>
+                  Course Title *
+                </label>
+
                 <input
                   type="text"
+                  name="title"
                   placeholder="Enter course title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  value={form.title}
+                  onChange={handleChange}
                   className={inputClass}
+                  maxLength={150}
                   required
+                  disabled={btnLoading}
                 />
               </div>
 
               {/* Description */}
               <div>
-                <label className={labelClass}>Course Description *</label>
+                <label className={labelClass}>
+                  Course Description *
+                </label>
+
                 <textarea
+                  name="description"
                   placeholder="Write course description..."
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  value={form.description}
+                  onChange={handleChange}
                   rows={4}
+                  maxLength={5000}
                   className={`${inputClass} resize-none`}
                   required
+                  disabled={btnLoading}
                 />
               </div>
 
@@ -357,26 +469,36 @@ const AdminCourses = ({ user }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                 <div>
-                  <label className={labelClass}>Category *</label>
+                  <label className={labelClass}>
+                    Category *
+                  </label>
+
                   <input
                     type="text"
+                    name="category"
                     placeholder="e.g. Development"
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
+                    value={form.category}
+                    onChange={handleChange}
                     className={inputClass}
                     required
+                    disabled={btnLoading}
                   />
                 </div>
 
                 <div>
-                  <label className={labelClass}>Instructor Name *</label>
+                  <label className={labelClass}>
+                    Instructor Name *
+                  </label>
+
                   <input
                     type="text"
+                    name="createdBy"
                     placeholder="Instructor name"
-                    value={createdBy}
-                    onChange={(e) => setCreatedBy(e.target.value)}
+                    value={form.createdBy}
+                    onChange={handleChange}
                     className={inputClass}
                     required
+                    disabled={btnLoading}
                   />
                 </div>
 
@@ -386,26 +508,36 @@ const AdminCourses = ({ user }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                 <div>
-                  <label className={labelClass}>Duration *</label>
+                  <label className={labelClass}>
+                    Duration *
+                  </label>
+
                   <input
                     type="text"
+                    name="duration"
                     placeholder="e.g. 8 weeks"
-                    value={duration}
-                    onChange={(e) => setDuration(e.target.value)}
+                    value={form.duration}
+                    onChange={handleChange}
                     className={inputClass}
                     required
+                    disabled={btnLoading}
                   />
                 </div>
 
                 <div>
-                  <label className={labelClass}>Language *</label>
+                  <label className={labelClass}>
+                    Language *
+                  </label>
+
                   <input
                     type="text"
+                    name="language"
                     placeholder="Hindi / English"
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
+                    value={form.language}
+                    onChange={handleChange}
                     className={inputClass}
                     required
+                    disabled={btnLoading}
                   />
                 </div>
 
@@ -413,8 +545,10 @@ const AdminCourses = ({ user }) => {
 
               {/* Pricing */}
               <div>
+
                 <div className="flex items-center gap-2 mb-3">
                   <span className="h-1 w-6 rounded-full bg-orange-500" />
+
                   <h3 className="text-white font-bold">
                     Course Pricing
                   </h3>
@@ -423,38 +557,52 @@ const AdminCourses = ({ user }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                   <div>
-                    <label className={labelClass}>Current Price (₹) *</label>
+                    <label className={labelClass}>
+                      Current Price (₹) *
+                    </label>
+
                     <input
                       type="number"
+                      name="price"
                       min="1"
+                      step="0.01"
                       placeholder="e.g. 999"
-                      value={price}
-                      onChange={(e) => setPrice(e.target.value)}
+                      value={form.price}
+                      onChange={handleChange}
                       className={inputClass}
                       required
+                      disabled={btnLoading}
                     />
                   </div>
 
                   <div>
-                    <label className={labelClass}>Old Price (₹) *</label>
+                    <label className={labelClass}>
+                      Old Price (₹) *
+                    </label>
+
                     <input
                       type="number"
+                      name="oldprice"
                       min="1"
+                      step="0.01"
                       placeholder="e.g. 1999"
-                      value={oldprice}
-                      onChange={(e) => setOldprice(e.target.value)}
+                      value={form.oldprice}
+                      onChange={handleChange}
                       className={inputClass}
                       required
+                      disabled={btnLoading}
                     />
                   </div>
 
                 </div>
               </div>
 
-              {/* File Upload Section */}
+              {/* Course Media */}
               <div>
+
                 <div className="flex items-center gap-2 mb-3">
                   <span className="h-1 w-6 rounded-full bg-purple-500" />
+
                   <h3 className="text-white font-bold">
                     Course Media
                   </h3>
@@ -462,8 +610,9 @@ const AdminCourses = ({ user }) => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                  {/* Image Upload */}
+                  {/* Image */}
                   <div>
+
                     <label className={labelClass}>
                       <span className="flex items-center gap-2">
                         <ImageIcon size={16} className="text-orange-400" />
@@ -475,7 +624,7 @@ const AdminCourses = ({ user }) => {
 
                       <Upload size={25} className="text-orange-400 mb-2" />
 
-                      <span className="text-sm text-gray-300 font-medium text-center">
+                      <span className="text-sm text-gray-300 font-medium text-center break-all">
                         {image ? image.name : "Choose Course Image"}
                       </span>
 
@@ -485,19 +634,35 @@ const AdminCourses = ({ user }) => {
 
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         className="hidden"
-                        required={!image}
+                        disabled={btnLoading}
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          if (file) setImage(file);
+
+                          if (file) {
+                            const allowed = [
+                              "image/jpeg",
+                              "image/png",
+                              "image/webp",
+                            ];
+
+                            if (!allowed.includes(file.type)) {
+                              toast.error("Only JPG, PNG and WEBP images are allowed");
+                            } else {
+                              setImage(file);
+                            }
+                          }
+
                           e.target.value = "";
                         }}
                       />
+
                     </label>
 
                     {imagePrev && (
-                      <div className="relative mt-3 group">
+                      <div className="relative mt-3">
+
                         <img
                           src={imagePrev}
                           alt="Course preview"
@@ -507,16 +672,20 @@ const AdminCourses = ({ user }) => {
                         <button
                           type="button"
                           onClick={() => setImage(null)}
+                          disabled={btnLoading}
                           className="absolute top-2 right-2 p-2 rounded-lg bg-black/70 text-white hover:bg-red-500 transition"
                         >
                           <Trash2 size={16} />
                         </button>
+
                       </div>
                     )}
+
                   </div>
 
-                  {/* Video Upload */}
+                  {/* Video */}
                   <div>
+
                     <label className={labelClass}>
                       <span className="flex items-center gap-2">
                         <Video size={16} className="text-purple-400" />
@@ -538,40 +707,60 @@ const AdminCourses = ({ user }) => {
 
                       <input
                         type="file"
-                        accept="video/*"
+                        accept="video/mp4,video/webm,video/quicktime"
                         className="hidden"
-                        required={!video}
+                        disabled={btnLoading}
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          if (file) setVideo(file);
+
+                          if (file) {
+                            const allowed = [
+                              "video/mp4",
+                              "video/webm",
+                              "video/quicktime",
+                            ];
+
+                            if (!allowed.includes(file.type)) {
+                              toast.error("Only MP4, WEBM and MOV videos are allowed");
+                            } else {
+                              setVideo(file);
+                            }
+                          }
+
                           e.target.value = "";
                         }}
                       />
+
                     </label>
 
                     {videoPrev && (
                       <div className="relative mt-3">
+
                         <video
                           src={videoPrev}
                           controls
+                          preload="metadata"
                           className="w-full h-36 rounded-xl border border-white/10 bg-black object-contain"
                         />
 
                         <button
                           type="button"
                           onClick={() => setVideo(null)}
+                          disabled={btnLoading}
                           className="absolute top-2 right-2 p-2 rounded-lg bg-black/70 text-white hover:bg-red-500 transition"
                         >
                           <Trash2 size={16} />
                         </button>
+
                       </div>
                     )}
+
                   </div>
 
                 </div>
               </div>
 
-              {/* Submit Button */}
+              {/* Submit */}
               <div className="pt-3 border-t border-white/10">
 
                 <button
@@ -579,6 +768,7 @@ const AdminCourses = ({ user }) => {
                   disabled={btnLoading}
                   className="w-full flex cursor-pointer items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 text-white font-bold shadow-lg shadow-orange-500/20 hover:from-orange-500 hover:to-purple-600 hover:shadow-orange-500/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
+
                   {btnLoading ? (
                     <>
                       <span className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -590,6 +780,7 @@ const AdminCourses = ({ user }) => {
                       Create Course
                     </>
                   )}
+
                 </button>
 
                 <p className="text-center text-xs text-gray-500 mt-3">
@@ -599,6 +790,7 @@ const AdminCourses = ({ user }) => {
               </div>
 
             </form>
+
           </div>
         </div>
       )}

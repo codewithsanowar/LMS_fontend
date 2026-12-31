@@ -14,8 +14,12 @@ import {
 
 import sano1 from "../assets/sano1.jpg";
 import TV from "../components/TV";
+import usePageTitle from "../hooks/usePageTitle";
+
 
 const Home = () => {
+  usePageTitle("Home");
+
   return (
     <>
       <section className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-black">

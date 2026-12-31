@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { server } from "../main";
+import { server } from "../config";
+
 
 const MyEnrollCard = ({ course }) => {
   const navigate = useNavigate();
@@ -32,6 +33,8 @@ const MyEnrollCard = ({ course }) => {
         <p className="text-sm text-gray-400 leading-6 mb-5 line-clamp-2">
           {course.description}
         </p>
+
+        
 
         <div className="flex flex-wrap gap-5 mb-4">
           <span className="rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-200">
@@ -65,8 +68,8 @@ const MyEnrollCard = ({ course }) => {
           {/* Buttons */}
           <>
             <button
-              onClick={() => navigate(`/course/study/${course._id}`)}
-              className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 rounded-md text-lg sm:text-sm font-semibold transition"
+              onClick={() => navigate(`/course/lecture/${course._id}`)}
+              className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 cursor-pointer rounded-md text-lg sm:text-sm font-semibold transition"
             >
               Watch Now
             </button>

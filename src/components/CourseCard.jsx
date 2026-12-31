@@ -1,10 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { server } from "../main";
 import { UserData } from "../context/UserContext";
-import { ArrowRight, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { server } from "../config";
 
 const CourseCard = ({ course }) => {
   const { user } = UserData();
@@ -106,7 +106,7 @@ const CourseCard = ({ course }) => {
             {user ? (
               user.role === "admin" ? (
                 <button
-                  onClick={() => navigate(`/course/study/${course._id}`)}
+                  onClick={() => navigate(`/course/lecture/${course._id}`)}
                   className="w-full bg-gray-200 hover:bg-gray-300 py-2.5 cursor-pointer rounded-md text-xs sm:text-sm font-medium transition"
                 >
                   Study

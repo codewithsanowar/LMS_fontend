@@ -2,17 +2,19 @@ import React, { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ShieldCheck, ArrowLeft, Mail, Loader2 } from "lucide-react";
 import { UserData } from "../../context/UserContext";
+import usePageTitle from "../../hooks/usePageTitle";
 
 const Verify = () => {
   const { btnLoading, verifyOtp } = UserData();
   const [otp, setOtp] = useState("");
   const navigate = useNavigate();
+  usePageTitle("Verify");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     await verifyOtp(Number(otp), navigate);
   };
-
+  
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 px-4 py-10">
       <div className="w-full max-w-md">

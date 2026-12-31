@@ -2,9 +2,11 @@
 import React from 'react'
 import { CourseData } from '../context/CourseContext'
 import CourseCard from '../components/CourseCard';
+import usePageTitle from '../hooks/usePageTitle';
 
 const Courses = () => {
   const { courses } = CourseData();
+  usePageTitle("Courses");
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-[#080808] py-6 px-3 sm:px-6 md:px-5">

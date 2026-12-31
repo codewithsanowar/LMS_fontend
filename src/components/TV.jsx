@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
   Code2,
-  Play,
   Sparkles,
   Terminal,
   Layers,

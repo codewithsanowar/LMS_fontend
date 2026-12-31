@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "axios";
-import { server } from "../../main";
+
 import {
   Mail,
   ArrowLeft,
@@ -12,12 +12,15 @@ import {
   Sparkles,
   ArrowRight,
 } from "lucide-react";
+import usePageTitle from "../../hooks/usePageTitle";
+import { server } from "../../config";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [btnLoading, setBtnLoading] = useState(false);
   const navigate = useNavigate();
-
+  usePageTitle("ForgotPassword");
+  
   
 const handleSubmit = async (e) => {
   e.preventDefault();

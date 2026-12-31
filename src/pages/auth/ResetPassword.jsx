@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "axios";
-import { server } from "../../main";
+
 import {
   LockKeyhole,
   ArrowLeft,
@@ -14,6 +14,8 @@ import {
   EyeOff,
   CheckCircle2,
 } from "lucide-react";
+import usePageTitle from "../../hooks/usePageTitle";
+import { server } from "../../config";
 
 const ResetPassword = () => {
   const [password, setPassword] = useState("");
@@ -21,7 +23,8 @@ const ResetPassword = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
-
+  
+  usePageTitle("ResetPassword");
   const navigate = useNavigate();
   const params = useParams();
 

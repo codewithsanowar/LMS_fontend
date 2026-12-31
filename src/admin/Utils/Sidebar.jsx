@@ -18,6 +18,7 @@ const Sidebar = () => {
   const location = useLocation();
   const [open, setOpen] = useState(false);
 
+
   const menuItems = [
     {
       name: "Dashboard",
@@ -39,6 +40,13 @@ const Sidebar = () => {
       icon: Users,
       color: "text-blue-400",
       bg: "bg-blue-500/15",
+    },
+    {
+      name: "Subscriptions",
+      path: "/admin/subscriptions",
+      icon: GraduationCap,
+      color: "text-green-400",
+      bg: "bg-green-500/15",
     },
   ];
 
@@ -131,6 +139,7 @@ const Sidebar = () => {
               <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-orange-500 to-purple-600 flex items-center justify-center shadow-xl shadow-orange-500/20">
                 <GraduationCap size={27} className="text-white" />
               </div>
+
               <div className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-green-500 border-[3px] border-[#0b0b0d]" />
             </div>
 
@@ -138,6 +147,7 @@ const Sidebar = () => {
               <h1 className="text-xl font-extrabold text-white tracking-tight">
                 Admin<span className="text-orange-500">Panel</span>
               </h1>
+
               <p className="text-[10px] text-gray-500 font-semibold tracking-[2px] mt-1">
                 MANAGEMENT SYSTEM
               </p>
@@ -165,6 +175,7 @@ const Sidebar = () => {
             <p className="text-[11px] font-bold text-gray-500 tracking-[2px]">
               MAIN MENU
             </p>
+
             <span className="h-1.5 w-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_#f97316]" />
           </div>
 
@@ -210,7 +221,9 @@ const Sidebar = () => {
                         <Icon
                           size={20}
                           className={`transition-transform duration-300 group-hover:scale-110 ${
-                            active ? item.color : "text-gray-400 group-hover:text-white"
+                            active
+                              ? item.color
+                              : "text-gray-400 group-hover:text-white"
                           }`}
                         />
                       </div>
@@ -239,7 +252,7 @@ const Sidebar = () => {
 
             {/* Logout */}
             <Link
-              to="/account"
+              to="/"
               onClick={() => setOpen(false)}
               className="flex items-center gap-3 p-3 rounded-xl border border-red-500/10 bg-red-500/[0.04] text-red-400 hover:bg-red-500/10 hover:border-red-500/30 transition-all duration-300 group"
             >
@@ -247,7 +260,10 @@ const Sidebar = () => {
                 <LogOut size={19} />
               </div>
 
-              <span className="flex-1 text-sm font-semibold">
+              <span
+               
+                className="flex-1 text-sm font-semibold"
+              >
                 Logout
               </span>
 

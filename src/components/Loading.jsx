@@ -20,6 +20,8 @@ const Loading = () => {
         Loading, please wait...
       </p>
 
+
+
       {/* Dots Animation */}
       <div className="flex gap-2 mt-4">
         <span className="w-3 h-3 bg-blue-600 rounded-full animate-bounce"></span>

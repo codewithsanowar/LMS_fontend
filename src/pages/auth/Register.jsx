@@ -12,10 +12,11 @@ import {
 } from "lucide-react";
 
 import { UserData } from "../../context/UserContext";
+import usePageTitle from "../../hooks/usePageTitle";
 
 const Register = () => {
   const navigate = useNavigate();
-
+  usePageTitle("Register");
   const { btnLoading, registerUser } = UserData();
 
   const [showPassword, setShowPassword] = useState(false);

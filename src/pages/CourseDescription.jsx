@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { CourseData } from "../context/CourseContext";
-import { server } from "../main";
 
 import { Sparkles, ChevronDown, Play, BookOpen, Clock } from "lucide-react";
 
@@ -9,10 +8,13 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { UserData } from "../context/UserContext";
 import Loading from "../components/Loading";
+import usePageTitle from "../hooks/usePageTitle";
+import { server } from "../config";
 
 const CourseDescription = ({ user }) => {
   const params = useParams();
   const navigate = useNavigate();
+  usePageTitle("CourseDescription");
 
   const { fetchCourse, course, fetchCourses, fetchMyCourse } = CourseData();
 
@@ -681,9 +683,9 @@ const CourseDescription = ({ user }) => {
                       <>
                         <button
                           onClick={() =>
-                            navigate(`/course/study/${course._id}`)
+                            navigate(`/course/lecture/${course._id}`)
                           }
-                          className="w-full py-4 rounded-lg bg-black hover:bg-gray-900 text-white font-bold transition-all duration-300"
+                          className="w-full py-4 rounded-lg cursor-pointer bg-black hover:bg-gray-900 text-white font-bold transition-all duration-300"
                         >
                           Watch Now
                         </button>
@@ -731,13 +733,13 @@ const CourseDescription = ({ user }) => {
                     </div>
 
                     {/* MOBILE FIXED BUTTON */}
-                    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-black px-4 py-3 border-t border-white/10">
+                    <div className="lg:hidden  fixed bottom-0 left-0 right-0 z-50 bg-black px-4 py-3 border-t border-white/10">
                       {isPurchased ? (
                         <button
                           onClick={() =>
-                            navigate(`/course/study/${course._id}`)
+                            navigate(`/course/lecture/${course._id}`)
                           }
-                          className="w-full py-4 rounded-lg bg-white hover:bg-gray-200 text-black font-bold transition-all duration-300"
+                          className="w-full py-4 rounded-lg cursor-pointer  bg-white hover:bg-gray-200 text-black font-bold transition-all duration-300"
                         >
                           Watch Now
                         </button>
