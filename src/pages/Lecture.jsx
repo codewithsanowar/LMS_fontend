@@ -1365,10 +1365,7 @@ const Lecture = ({ user }) => {
                 <div className="w-full bg-black aspect-video flex items-center justify-center relative">
                   <video
                     key={lecture._id}
-                    src={
-                      lecture.video?.url ||
-                      `${server}/${String(lecture.video).replace(/^\/+/, "")}`
-                    }
+                    src={`${server}/${course?.video}`}
                     controls
                     autoPlay
                     controlsList="nodownload noremoteplayback"
