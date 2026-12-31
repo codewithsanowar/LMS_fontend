@@ -41,15 +41,17 @@ export const UserContextProvider = ({ children }) => {
     setBtnLoading(true);
 
     try {
-      const { data } = await axios.post(
-        `${server}/api/user/register`,
-        {
-          name: name.trim(),
-          email: email.trim(),
-          password,
-        },
-        { timeout: 15000 }
-      );
+     const res = await axios.post(
+  `${server}/api/user/register`,
+  {
+    name,
+    email,
+    password,
+  },
+  {
+    timeout: 30000,
+  }
+);
 
       if (!data?.activationToken) {
         throw new Error("Activation token was not received.");
