@@ -123,7 +123,7 @@ const Lecture = ({ user }) => {
   const fetchLectures = useCallback(
     async (signal) => {
       const { data } = await axios.get(
-        `${server}/api/lectutes/${courseId}`,
+        `${server}/api/lectures/${courseId}`,
         {
           ...authHeaders,
           signal,
@@ -1365,7 +1365,7 @@ const Lecture = ({ user }) => {
                 <div className="w-full bg-black aspect-video flex items-center justify-center relative">
                   <video
                     key={lecture._id}
-                    src={`${server}/${course?.video}`}
+                     src={`${server}/${lecture.video}`}
                     controls
                     autoPlay
                     controlsList="nodownload noremoteplayback"
