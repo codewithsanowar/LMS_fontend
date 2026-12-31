@@ -259,6 +259,8 @@ export const CourseContextProvider = ({ children }) => {
   );
 };
 
+
+
 // Custom hook
 export const CourseData = () => {
   const context = useContext(CourseContext);

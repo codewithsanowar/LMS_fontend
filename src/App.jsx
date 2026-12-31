@@ -8,7 +8,6 @@ import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Verify from "./pages/auth/Verify";
 import Footer from "./components/Footer";
-import { UserData } from "./context/UserContext";
 import TopLoader from "./components/TopLoader";
 import Loading from "./components/Loading";
 import Courses from "./pages/Courses";
@@ -23,6 +22,7 @@ import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import About from "./pages/About";
 import Subscriptions from "./admin/Subscriptions";
+import { UserData } from "./context/UserContext";
 
 const App = () => {
   const { isAuth, user, loading } = UserData();
