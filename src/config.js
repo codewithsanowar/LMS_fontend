@@ -1,1 +1,1 @@
-export const server = "https://lms-server-2-xw0y.onrender.com";
+export const server = "https://lms-server-ldtv.onrender.com";
