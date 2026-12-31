@@ -82,7 +82,7 @@ const MyCourse = () => {
               {/* COURSE COUNT */}
               <div className="flex flex-wrap items-center justify-center gap-3 mt-5">
 
-                <span className="px-4 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-gray-300">
+                <span className="px-4 py-2 rounded-xl border border-white/10 bg-white text-sm text-gray-300">
                   <span className="text-orange-400 font-bold">
                     {enrolledCourses.length}
                   </span>{" "}
@@ -94,7 +94,7 @@ const MyCourse = () => {
                   type="button"
                   onClick={handleRefresh}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-gray-300 hover:border-orange-500/40 hover:text-orange-400 transition-all disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-white/10 bg-white text-sm text-gray-300 hover:border-orange-500/40 hover:text-orange-400 transition-all disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`w-4 h-4 ${

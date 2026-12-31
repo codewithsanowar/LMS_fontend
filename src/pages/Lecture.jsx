@@ -1680,7 +1680,7 @@ const Lecture = ({ user }) => {
 
                           <div className="w-full h-1.5 mt-2 rounded-full bg-white/10 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-orange-500 to-purple-500 transition-all duration-500"
+                              className="h-full rounded-full from-orange-500 to-purple-500 transition-all duration-500"
                               style={{
                                 width: `${progress}%`,
                               }}
@@ -1720,7 +1720,7 @@ const Lecture = ({ user }) => {
                                     className={`flex items-center justify-between gap-3 px-3 sm:px-4 py-3 sm:py-4 rounded-lg transition-all duration-300 ${
                                       isSelected
                                         ? "bg-orange-500/15 border border-orange-500/30"
-                                        : "border border-transparent hover:bg-white/[0.06] hover:border-white/10"
+                                        : "border border-transparent  hover:border-white/10"
                                     }`}
                                   >
                                     <div className="flex items-center gap-3 min-w-0 flex-1">
