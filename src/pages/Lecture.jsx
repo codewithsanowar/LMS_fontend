@@ -1,10 +1,4 @@
-
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import Loading from "../components/Loading";
@@ -32,16 +26,21 @@ const getId = (value) => {
   if (!value) return "";
 
   if (typeof value === "object") {
-    return String(value._id || value.id || "");
+    return String(
+      value._id ||
+      value.id ||
+      value.lectureId ||
+      value.lecture?._id ||
+      value.lecture ||
+      ""
+    );
   }
 
   return String(value);
 };
 
 const getErrorMessage = (error, fallback) =>
-  error?.response?.data?.message ||
-  error?.message ||
-  fallback;
+  error?.response?.data?.message || error?.message || fallback;
 
 // ================= LECTURE COMPONENT =================
 
@@ -103,9 +102,8 @@ const Lecture = ({ user }) => {
     if (isAdmin) return true;
 
     return (
-      user?.subscription?.some(
-        (item) => getId(item) === String(courseId)
-      ) || false
+      user?.subscription?.some((item) => getId(item) === String(courseId)) ||
+      false
     );
   }, [user, courseId, isAdmin]);
 
@@ -115,92 +113,83 @@ const Lecture = ({ user }) => {
         token: token || "",
       },
     }),
-    [token]
+    [token],
   );
 
   // ================= FETCH LECTURES =================
 
   const fetchLectures = useCallback(
     async (signal) => {
-      const { data } = await axios.get(
-        `${server}/api/lectutes/${courseId}`,
-        {
-          ...authHeaders,
-          signal,
-          timeout: 20000,
-        }
-      );
+      const { data } = await axios.get(`${server}/api/lectutes/${courseId}`, {
+        ...authHeaders,
+        signal,
+        timeout: 20000,
+      });
 
-      const lectureData = Array.isArray(data?.lectures)
-        ? data.lectures
-        : [];
+      const lectureData = Array.isArray(data?.lectures) ? data.lectures : [];
 
       setLectures(lectureData);
 
       return lectureData;
     },
-    [courseId, authHeaders]
+    [courseId, authHeaders],
   );
 
   // ================= FETCH CHAPTERS =================
 
   const fetchChapters = useCallback(
     async (signal) => {
-      const { data } = await axios.get(
-        `${server}/api/chapters/${courseId}`,
-        {
-          ...authHeaders,
-          signal,
-          timeout: 20000,
-        }
-      );
+      const { data } = await axios.get(`${server}/api/chapters/${courseId}`, {
+        ...authHeaders,
+        signal,
+        timeout: 20000,
+      });
 
-      const chapterData = Array.isArray(data?.chapters)
-        ? data.chapters
-        : [];
+      const chapterData = Array.isArray(data?.chapters) ? data.chapters : [];
 
       setChapters(chapterData);
 
       return chapterData;
     },
-    [courseId, authHeaders]
+    [courseId, authHeaders],
   );
 
   // ================= FETCH PROGRESS =================
 
   const fetchProgress = useCallback(
     async (signal) => {
-      const { data } = await axios.get(
-        `${server}/api/progress/${courseId}`,
-        {
-          ...authHeaders,
-          signal,
-          timeout: 20000,
-        }
-      );
+      const { data } = await axios.get(`${server}/api/progress/${courseId}`, {
+        ...authHeaders,
+        signal,
+        timeout: 20000,
+      });
 
-      const completed = Array.isArray(data?.completedLectures)
-        ? data.completedLectures.map(getId).filter(Boolean)
+      const progressData =
+        data?.completedLectures ??
+        data?.progress?.completedLectures ??
+        data?.userProgress?.completedLectures ??
+        data?.progress ??
+        [];
+
+      const completed = Array.isArray(progressData)
+        ? [...new Set(progressData.map(getId).filter(Boolean))]
         : [];
 
-      setCompletedLectures(completed);
+      setCompletedLectures(completed);  
 
       return completed;
     },
-    [courseId, authHeaders]
+    [courseId, authHeaders],
   );
 
   // ================= FETCH COURSE =================
 
   const fetchCourseData = useCallback(
     async (signal) => {
-      const { data } = await axios.get(
-        `${server}/api/course/${courseId}`,
-        {
-          signal,
-          timeout: 20000,
-        }
-      );
+      const { data } = await axios.get(`${server}/api/course/${courseId}`, {
+        signal,
+        timeout: 20000,
+      });
 
       const courseData = data?.course || null;
 
@@ -208,7 +197,7 @@ const Lecture = ({ user }) => {
 
       return courseData;
     },
-    [courseId]
+    [courseId],
   );
 
   // ================= FETCH SINGLE LECTURE =================
@@ -219,13 +208,10 @@ const Lecture = ({ user }) => {
     setLecLoading(true);
 
     try {
-      const { data } = await axios.get(
-        `${server}/api/lecture/${id}`,
-        {
-          ...authHeaders,
-          timeout: 20000,
-        }
-      );
+      const { data } = await axios.get(`${server}/api/lecture/${id}`, {
+        ...authHeaders,
+        timeout: 20000,
+      });
 
       setLecture(data?.lecture || null);
 
@@ -235,12 +221,10 @@ const Lecture = ({ user }) => {
     } catch (error) {
       console.error(
         "Fetch Single Lecture Error:",
-        error.response?.data || error
+        error.response?.data || error,
       );
 
-      toast.error(
-        getErrorMessage(error, "Failed to load lecture")
-      );
+      toast.error(getErrorMessage(error, "Failed to load lecture"));
     } finally {
       setLecLoading(false);
     }
@@ -274,13 +258,10 @@ const Lecture = ({ user }) => {
         if (!active) return;
 
         results.forEach((result) => {
-          if (
-            result.status === "rejected" &&
-            !axios.isCancel(result.reason)
-          ) {
+          if (result.status === "rejected" && !axios.isCancel(result.reason)) {
             console.error(
               "Course page request failed:",
-              result.reason?.response?.data || result.reason
+              result.reason?.response?.data || result.reason,
             );
           }
         });
@@ -289,8 +270,8 @@ const Lecture = ({ user }) => {
           setPageError(
             getErrorMessage(
               results[3].reason,
-              "Unable to load course information."
-            )
+              "Unable to load course information.",
+            ),
           );
         }
 
@@ -323,13 +304,7 @@ const Lecture = ({ user }) => {
       active = false;
       controller.abort();
     };
-  }, [
-    courseId,
-    fetchLectures,
-    fetchChapters,
-    fetchProgress,
-    fetchCourseData,
-  ]);
+  }, [courseId, fetchLectures, fetchChapters, fetchProgress, fetchCourseData]);
 
   // ================= SUBSCRIPTION CHECK =================
 
@@ -337,47 +312,39 @@ const Lecture = ({ user }) => {
     if (!user || loading) return;
 
     if (!isAdmin && !isSubscribed) {
-      toast.error(
-        "Please enroll in this course to access lectures."
-      );
+      toast.error("Please enroll in this course to access lectures.");
 
       navigate("/", { replace: true });
     }
-  }, [
-    user,
-    loading,
-    isAdmin,
-    isSubscribed,
-    navigate,
-  ]);
+  }, [user, loading, isAdmin, isSubscribed, navigate]);
 
   // ================= GROUP LECTURES =================
 
   const getLecturesByChapter = useCallback(
     (chapterId) =>
       lectures.filter((lec) => {
-        const lectureChapterId = getId(
-          lec.chapter || lec.chapterId
-        );
+        const lectureChapterId = getId(lec.chapter || lec.chapterId);
 
         return lectureChapterId === String(chapterId);
       }),
-    [lectures]
+    [lectures],
   );
 
   // ================= COURSE PROGRESS =================
 
+  const completedLectureIds = useMemo(
+    () => new Set(completedLectures.map(getId).filter(Boolean)),
+    [completedLectures],
+  );
+
   const totalLessons = lectures.length;
 
-  const totalCompleted = completedLectures.filter((id) =>
-    lectures.some(
-      (lec) => String(lec._id) === String(id)
-    )
+  const totalCompleted = lectures.filter((lec) =>
+    completedLectureIds.has(String(lec._id)),
   ).length;
 
-  const overallPercent = totalLessons
-    ? Math.round((totalCompleted / totalLessons) * 100)
-    : 0;
+  const overallPercent =
+    totalLessons > 0 ? Math.round((totalCompleted / totalLessons) * 100) : 0;
 
   // ================= CERTIFICATE UNLOCK =================
 
@@ -455,7 +422,7 @@ const Lecture = ({ user }) => {
           ...authHeaders,
           responseType: "blob",
           timeout: 30000,
-        }
+        },
       );
 
       const contentType = response.headers["content-type"] || "";
@@ -510,15 +477,13 @@ const Lecture = ({ user }) => {
           ...authHeaders,
           responseType: "blob",
           timeout: 60000,
-        }
+        },
       );
 
       const contentType = response.headers["content-type"] || "";
 
       if (!contentType.toLowerCase().includes("application/pdf")) {
-        throw new Error(
-          "The server did not return a valid certificate PDF."
-        );
+        throw new Error("The server did not return a valid certificate PDF.");
       }
 
       downloadCertificateFile(response.data);
@@ -547,7 +512,7 @@ const Lecture = ({ user }) => {
     if (!isAdmin || deletingChapterId) return;
 
     const confirmed = window.confirm(
-      "Are you sure you want to delete this chapter? Its associated content may also be deleted."
+      "Are you sure you want to delete this chapter? Its associated content may also be deleted.",
     );
 
     if (!confirmed) return;
@@ -555,17 +520,12 @@ const Lecture = ({ user }) => {
     setDeletingChapterId(id);
 
     try {
-      const { data } = await axios.delete(
-        `${server}/api/chapter/${id}`,
-        {
-          ...authHeaders,
-          timeout: 20000,
-        }
-      );
+      const { data } = await axios.delete(`${server}/api/chapter/${id}`, {
+        ...authHeaders,
+        timeout: 20000,
+      });
 
-      toast.success(
-        data?.message || "Chapter deleted successfully"
-      );
+      toast.success(data?.message || "Chapter deleted successfully");
 
       if (String(openChapter) === String(id)) {
         setOpenChapter(null);
@@ -584,14 +544,9 @@ const Lecture = ({ user }) => {
         fetchProgress(),
       ]);
     } catch (error) {
-      console.error(
-        "Delete Chapter Error:",
-        error.response?.data || error
-      );
+      console.error("Delete Chapter Error:", error.response?.data || error);
 
-      toast.error(
-        getErrorMessage(error, "Failed to delete chapter")
-      );
+      toast.error(getErrorMessage(error, "Failed to delete chapter"));
     } finally {
       setDeletingChapterId(null);
     }
@@ -602,19 +557,13 @@ const Lecture = ({ user }) => {
   const markLectureComplete = async (lectureId) => {
     const id = String(lectureId);
 
-    if (
-      !id ||
-      progressLoading ||
-      completedLectures.includes(id)
-    ) {
+    if (!id || progressLoading || completedLectures.includes(id)) {
       return;
     }
 
     const previousCompleted = completedLectures;
 
-    setCompletedLectures((prev) =>
-      prev.includes(id) ? prev : [...prev, id]
-    );
+    setCompletedLectures((prev) => (prev.includes(id) ? prev : [...prev, id]));
 
     setProgressLoading(true);
     setProgressLectureId(id);
@@ -626,27 +575,24 @@ const Lecture = ({ user }) => {
         {
           ...authHeaders,
           timeout: 20000,
-        }
+        },
       );
 
       if (Array.isArray(data?.completedLectures)) {
         setCompletedLectures(
-          data.completedLectures.map(getId).filter(Boolean)
+          [...new Set(data.completedLectures.map(getId).filter(Boolean))],
         );
+      } else {
+        await fetchProgress();
       }
 
       toast.success("Lecture completed!");
     } catch (error) {
-      console.error(
-        "Mark Complete Error:",
-        error.response?.data || error
-      );
+      console.error("Mark Complete Error:", error.response?.data || error);
 
       setCompletedLectures(previousCompleted);
 
-      toast.error(
-        getErrorMessage(error, "Failed to save progress")
-      );
+      toast.error(getErrorMessage(error, "Failed to save progress"));
     } finally {
       setProgressLoading(false);
       setProgressLectureId(null);
@@ -658,19 +604,13 @@ const Lecture = ({ user }) => {
   const unmarkLectureComplete = async (lectureId) => {
     const id = String(lectureId);
 
-    if (
-      !id ||
-      progressLoading ||
-      !completedLectures.includes(id)
-    ) {
+    if (!id || progressLoading || !completedLectures.includes(id)) {
       return;
     }
 
     const previousCompleted = completedLectures;
 
-    setCompletedLectures((prev) =>
-      prev.filter((item) => item !== id)
-    );
+    setCompletedLectures((prev) => prev.filter((item) => item !== id));
 
     setProgressLoading(true);
     setProgressLectureId(id);
@@ -682,27 +622,24 @@ const Lecture = ({ user }) => {
           data: { lectureId: id },
           ...authHeaders,
           timeout: 20000,
-        }
+        },
       );
 
       if (Array.isArray(data?.completedLectures)) {
         setCompletedLectures(
-          data.completedLectures.map(getId).filter(Boolean)
+          [...new Set(data.completedLectures.map(getId).filter(Boolean))],
         );
+      } else {
+        await fetchProgress();
       }
 
       toast.success("Lecture completion removed");
     } catch (error) {
-      console.error(
-        "Unmark Complete Error:",
-        error.response?.data || error
-      );
+      console.error("Unmark Complete Error:", error.response?.data || error);
 
       setCompletedLectures(previousCompleted);
 
-      toast.error(
-        getErrorMessage(error, "Failed to update progress")
-      );
+      toast.error(getErrorMessage(error, "Failed to update progress"));
     } finally {
       setProgressLoading(false);
       setProgressLectureId(null);
@@ -732,26 +669,19 @@ const Lecture = ({ user }) => {
         {
           ...authHeaders,
           timeout: 20000,
-        }
+        },
       );
 
-      toast.success(
-        data?.message || "Chapter added successfully"
-      );
+      toast.success(data?.message || "Chapter added successfully");
 
       setShowChapter(false);
       setChapterTitle("");
 
       await fetchChapters();
     } catch (error) {
-      console.error(
-        "Add Chapter Error:",
-        error.response?.data || error
-      );
+      console.error("Add Chapter Error:", error.response?.data || error);
 
-      toast.error(
-        getErrorMessage(error, "Failed to add chapter")
-      );
+      toast.error(getErrorMessage(error, "Failed to add chapter"));
     } finally {
       setChapterSubmitting(false);
     }
@@ -801,20 +731,12 @@ const Lecture = ({ user }) => {
     const trimmedDescription = description.trim();
     const numericDuration = Number(duration);
 
-    if (
-      !trimmedTitle ||
-      !trimmedDescription ||
-      !duration ||
-      !video
-    ) {
+    if (!trimmedTitle || !trimmedDescription || !duration || !video) {
       toast.error("Please fill all fields and select a video");
       return;
     }
 
-    if (
-      !Number.isFinite(numericDuration) ||
-      numericDuration <= 0
-    ) {
+    if (!Number.isFinite(numericDuration) || numericDuration <= 0) {
       toast.error("Please enter a valid lecture duration");
       return;
     }
@@ -840,12 +762,10 @@ const Lecture = ({ user }) => {
         {
           ...authHeaders,
           timeout: 120000,
-        }
+        },
       );
 
-      toast.success(
-        data?.message || "Lecture added successfully"
-      );
+      toast.success(data?.message || "Lecture added successfully");
 
       setShowLecturePopup(false);
       setTitle("");
@@ -860,14 +780,9 @@ const Lecture = ({ user }) => {
         fetchProgress(),
       ]);
     } catch (error) {
-      console.error(
-        "Add Lecture Error:",
-        error.response?.data || error
-      );
+      console.error("Add Lecture Error:", error.response?.data || error);
 
-      toast.error(
-        getErrorMessage(error, "Failed to add lecture")
-      );
+      toast.error(getErrorMessage(error, "Failed to add lecture"));
     } finally {
       setBtnLoading(false);
     }
@@ -879,7 +794,7 @@ const Lecture = ({ user }) => {
     if (!isAdmin || deletingLectureId) return;
 
     const confirmed = window.confirm(
-      "Are you sure you want to delete this lecture?"
+      "Are you sure you want to delete this lecture?",
     );
 
     if (!confirmed) return;
@@ -887,39 +802,26 @@ const Lecture = ({ user }) => {
     setDeletingLectureId(id);
 
     try {
-      const { data } = await axios.delete(
-        `${server}/api/lecture/${id}`,
-        {
-          ...authHeaders,
-          timeout: 20000,
-        }
-      );
+      const { data } = await axios.delete(`${server}/api/lecture/${id}`, {
+        ...authHeaders,
+        timeout: 20000,
+      });
 
-      toast.success(
-        data?.message || "Lecture deleted successfully"
-      );
+      toast.success(data?.message || "Lecture deleted successfully");
 
       if (String(lecture?._id) === String(id)) {
         setLecture(null);
       }
 
       setCompletedLectures((prev) =>
-        prev.filter((item) => item !== String(id))
+        prev.filter((item) => item !== String(id)),
       );
 
-      await Promise.allSettled([
-        fetchLectures(),
-        fetchProgress(),
-      ]);
+      await Promise.allSettled([fetchLectures(), fetchProgress()]);
     } catch (error) {
-      console.error(
-        "Delete Lecture Error:",
-        error.response?.data || error
-      );
+      console.error("Delete Lecture Error:", error.response?.data || error);
 
-      toast.error(
-        getErrorMessage(error, "Failed to delete lecture")
-      );
+      toast.error(getErrorMessage(error, "Failed to delete lecture"));
     } finally {
       setDeletingLectureId(null);
     }
@@ -928,10 +830,7 @@ const Lecture = ({ user }) => {
   // ================= POPUP ESCAPE HANDLING =================
 
   useEffect(() => {
-    const isPopupOpen =
-      showChapter ||
-      showLecturePopup ||
-      showCertificatePopup;
+    const isPopupOpen = showChapter || showLecturePopup || showCertificatePopup;
 
     if (!isPopupOpen) return;
 
@@ -998,17 +897,11 @@ const Lecture = ({ user }) => {
     return (
       <div className="min-h-screen bg-[#080808] flex items-center justify-center px-4 text-center text-white">
         <div className="max-w-md">
-          <div className="text-orange-400 text-5xl mb-4">
-            !
-          </div>
+          <div className="text-orange-400 text-5xl mb-4">!</div>
 
-          <h2 className="text-2xl font-bold">
-            Unable to load course
-          </h2>
+          <h2 className="text-2xl font-bold">Unable to load course</h2>
 
-          <p className="text-gray-400 mt-3">
-            {pageError}
-          </p>
+          <p className="text-gray-400 mt-3">{pageError}</p>
 
           <button
             type="button"
@@ -1026,9 +919,7 @@ const Lecture = ({ user }) => {
     return (
       <div className="min-h-screen bg-[#080808] flex items-center justify-center px-4 text-center text-white">
         <div>
-          <h2 className="text-2xl font-bold">
-            Course not found
-          </h2>
+          <h2 className="text-2xl font-bold">Course not found</h2>
 
           <p className="text-gray-400 mt-2">
             This course may have been removed or is unavailable.
@@ -1074,10 +965,7 @@ const Lecture = ({ user }) => {
               Add Chapter
             </h2>
 
-            <form
-              onSubmit={addChapterHandler}
-              className="space-y-4"
-            >
+            <form onSubmit={addChapterHandler} className="space-y-4">
               <input
                 value={chapterTitle}
                 onChange={(e) => setChapterTitle(e.target.value)}
@@ -1135,10 +1023,7 @@ const Lecture = ({ user }) => {
               Add Lecture
             </h2>
 
-            <form
-              onSubmit={submitHandles}
-              className="space-y-4"
-            >
+            <form onSubmit={submitHandles} className="space-y-4">
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -1213,10 +1098,7 @@ const Lecture = ({ user }) => {
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
           onMouseDown={(e) => {
-            if (
-              e.target === e.currentTarget &&
-              !certificateLoading
-            ) {
+            if (e.target === e.currentTarget && !certificateLoading) {
               setShowCertificatePopup(false);
             }
           }}
@@ -1242,8 +1124,8 @@ const Lecture = ({ user }) => {
               </h2>
 
               <p className="mt-2 text-center text-sm leading-relaxed text-gray-400">
-                Congratulations on completing your course.
-                Enter your name below to personalize your certificate.
+                Congratulations on completing your course. Enter your name below
+                to personalize your certificate.
               </p>
 
               <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-3">
@@ -1256,10 +1138,7 @@ const Lecture = ({ user }) => {
                 </p>
               </div>
 
-              <form
-                onSubmit={downloadCertificate}
-                className="mt-6 space-y-4"
-              >
+              <form onSubmit={downloadCertificate} className="mt-6 space-y-4">
                 <div>
                   <label
                     htmlFor="certificate-name"
@@ -1272,9 +1151,7 @@ const Lecture = ({ user }) => {
                     id="certificate-name"
                     type="text"
                     value={certificateName}
-                    onChange={(e) =>
-                      setCertificateName(e.target.value)
-                    }
+                    onChange={(e) => setCertificateName(e.target.value)}
                     placeholder="Enter your full name"
                     maxLength={60}
                     minLength={2}
@@ -1292,8 +1169,7 @@ const Lecture = ({ user }) => {
                 <button
                   type="submit"
                   disabled={
-                    certificateLoading ||
-                    certificateName.trim().length < 2
+                    certificateLoading || certificateName.trim().length < 2
                   }
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 py-3.5 font-bold text-white shadow-lg shadow-purple-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:from-violet-500 hover:to-purple-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -1354,7 +1230,6 @@ const Lecture = ({ user }) => {
         <div className="pointer-events-none absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-orange-500/10 blur-[120px]" />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-3 items-start mt-20">
-
           {/* ================= VIDEO ================= */}
 
           <div className="lg:col-span-2 bg-[#111111]/90 backdrop-blur-xl rounded-md border border-white/10 shadow-[0_20px_80px_rgba(0,0,0,0.5)] overflow-hidden lg:sticky lg:top-6">
@@ -1365,7 +1240,7 @@ const Lecture = ({ user }) => {
                 <div className="w-full bg-black aspect-video flex items-center justify-center relative">
                   <video
                     key={lecture._id}
-                     src={`${server}/${course?.video}`}
+                    src={`${server}/${lecture.video}`}
                     controls
                     autoPlay
                     controlsList="nodownload noremoteplayback"
@@ -1374,9 +1249,7 @@ const Lecture = ({ user }) => {
                     preload="metadata"
                     playsInline
                     className="w-full h-full object-contain"
-                    onError={() =>
-                      toast.error("Unable to play this video")
-                    }
+                    onError={() => toast.error("Unable to play this video")}
                   />
                 </div>
 
@@ -1410,6 +1283,7 @@ const Lecture = ({ user }) => {
           {/* ================= RIGHT SIDE ================= */}
 
           <div className="bg-[#101010]/90 backdrop-blur-xl p-3 sm:p-5 rounded-2xl border border-white/10 shadow-[0_20px_70px_rgba(0,0,0,0.4)] lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/20 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-orange-500">
+            {/* ================= COURSE TITLE + PROGRESS ================= */}
 
             {/* ================= COURSE TITLE + PROGRESS ================= */}
 
@@ -1423,31 +1297,35 @@ const Lecture = ({ user }) => {
               </div>
 
               <h1 className="text-lg sm:text-xl md:text-2xl font-extrabold text-white leading-snug">
-                {course.title}
+                {course?.title || "Course"}
               </h1>
 
               <div className="flex justify-between items-center mt-5 text-xs sm:text-sm">
-                <span className="text-gray-400 font-medium">
-                  Your Progress
-                </span>
+                <span className="text-gray-400 font-medium">Your Progress</span>
 
                 <span className="text-gray-300 font-bold">
                   {totalCompleted} of {totalLessons} lessons
                 </span>
               </div>
 
-              <div className="w-full h-2 bg-white/10 rounded-full mt-3 overflow-hidden">
+              <div className="w-full h-2.5 bg-white/10 rounded-full mt-3 overflow-hidden">
                 <div
-                  className="h-2 bg-gradient-to-r from-orange-500 via-orange-400 to-purple-500 rounded-full transition-all duration-500 ease-out shadow-[0_0_12px_rgba(255,100,40,0.5)]"
+                  className="h-full bg-gradient-to-r from-orange-500 via-orange-400 to-purple-500 rounded-full transition-all duration-700 ease-out shadow-[0_0_12px_rgba(255,100,40,0.5)]"
                   style={{
                     width: `${overallPercent}%`,
                   }}
                 />
               </div>
 
-              <p className="text-center text-xs text-orange-400 mt-3 font-bold">
-                {overallPercent}% Complete
-              </p>
+              <div className="flex justify-between items-center mt-3">
+                <p className="text-xs text-orange-400 font-bold">
+                  {overallPercent}% Complete
+                </p>
+
+                <p className="text-xs text-gray-500">
+                  {totalLessons - totalCompleted} lessons remaining
+                </p>
+              </div>
             </div>
 
             {/* ================= COURSE CERTIFICATE ================= */}
@@ -1481,9 +1359,7 @@ const Lecture = ({ user }) => {
                   <button
                     type="button"
                     onClick={openCertificatePopup}
-                    disabled={
-                      certificateLoading || checkingCertificate
-                    }
+                    disabled={certificateLoading || checkingCertificate}
                     className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 px-4 py-3 text-white text-sm font-bold shadow-lg shadow-purple-500/20 transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <Award className="w-4 h-4" />
@@ -1547,29 +1423,22 @@ const Lecture = ({ user }) => {
             <div className="space-y-4">
               {chapters.length > 0 ? (
                 chapters.map((ch) => {
-                  const chapterLectures =
-                    getLecturesByChapter(ch._id);
+                  const chapterLectures = getLecturesByChapter(ch._id);
 
-                  const completedCount =
-                    chapterLectures.filter((lec) =>
-                      completedLectures.includes(String(lec._id))
-                    ).length;
+                  const completedCount = chapterLectures.filter((lec) =>
+                    completedLectureIds.has(String(lec._id)),
+                  ).length;
 
                   const total = chapterLectures.length;
 
-                  const progress = total
-                    ? (completedCount / total) * 100
-                    : 0;
+                  const progress = total ? (completedCount / total) * 100 : 0;
 
-                  const totalDuration =
-                    chapterLectures.reduce(
-                      (sum, lec) =>
-                        sum + (Number(lec.duration) || 0),
-                      0
-                    );
+                  const totalDuration = chapterLectures.reduce(
+                    (sum, lec) => sum + (Number(lec.duration) || 0),
+                    0,
+                  );
 
-                  const isOpen =
-                    String(openChapter) === String(ch._id);
+                  const isOpen = String(openChapter) === String(ch._id);
 
                   return (
                     <div
@@ -1610,9 +1479,7 @@ const Lecture = ({ user }) => {
                                 title="Delete chapter"
                                 aria-label={`Delete chapter ${ch.title}`}
                                 disabled={deletingChapterId === ch._id}
-                                onClick={() =>
-                                  deleteChapterHandler(ch._id)
-                                }
+                                onClick={() => deleteChapterHandler(ch._id)}
                                 className="bg-red-500/10 text-red-400 border border-red-500/20 p-1.5 rounded-lg hover:bg-red-500 hover:text-white transition disabled:opacity-50"
                               >
                                 <RiDeleteBin6Line className="h-5 w-5" />
@@ -1637,9 +1504,7 @@ const Lecture = ({ user }) => {
                             <button
                               type="button"
                               aria-label={
-                                isOpen
-                                  ? "Collapse chapter"
-                                  : "Expand chapter"
+                                isOpen ? "Collapse chapter" : "Expand chapter"
                               }
                               aria-expanded={isOpen}
                               onClick={() =>
@@ -1658,9 +1523,7 @@ const Lecture = ({ user }) => {
 
                         <button
                           type="button"
-                          onClick={() =>
-                            setOpenChapter(isOpen ? null : ch._id)
-                          }
+                          onClick={() => setOpenChapter(isOpen ? null : ch._id)}
                           className="w-full text-left"
                         >
                           <div className="flex items-center justify-between gap-3 mt-3">
@@ -1677,7 +1540,7 @@ const Lecture = ({ user }) => {
 
                           <div className="w-full h-1.5 mt-2 rounded-full bg-white/10 overflow-hidden">
                             <div
-                              className="h-full rounded-full from-orange-500 to-purple-500 transition-all duration-500"
+                              className="h-full rounded-full bg-gradient-to-r from-orange-500 to-purple-500 transition-all duration-500"
                               style={{
                                 width: `${progress}%`,
                               }}
@@ -1699,10 +1562,9 @@ const Lecture = ({ user }) => {
                           <div className="border-t border-white/10 bg-black/20 p-2 sm:p-3">
                             {chapterLectures.length > 0 ? (
                               chapterLectures.map((lec) => {
-                                const isCompleted =
-                                  completedLectures.includes(
-                                    String(lec._id)
-                                  );
+                                const isCompleted = completedLectureIds.has(
+                                  String(lec._id),
+                                );
 
                                 const isSelected =
                                   String(lecture?._id) === String(lec._id);
@@ -1752,9 +1614,7 @@ const Lecture = ({ user }) => {
 
                                       <button
                                         type="button"
-                                        onClick={() =>
-                                          fetchLecture(lec._id)
-                                        }
+                                        onClick={() => fetchLecture(lec._id)}
                                         disabled={lecLoading}
                                         className="flex items-center gap-3 min-w-0 flex-1 text-left disabled:opacity-60"
                                       >
@@ -1797,12 +1657,8 @@ const Lecture = ({ user }) => {
                                         type="button"
                                         title="Delete lecture"
                                         aria-label={`Delete lecture ${lec.title}`}
-                                        disabled={
-                                          deletingLectureId === lec._id
-                                        }
-                                        onClick={() =>
-                                          deleteHandler(lec._id)
-                                        }
+                                        disabled={deletingLectureId === lec._id}
+                                        onClick={() => deleteHandler(lec._id)}
                                         className="shrink-0 text-red-400 hover:text-red-300 p-1 transition disabled:opacity-50"
                                       >
                                         <RiDeleteBin6Line className="w-4 h-4" />
@@ -1824,9 +1680,7 @@ const Lecture = ({ user }) => {
                 })
               ) : (
                 <div className="rounded-xl border border-white/10 bg-[#171717]/90 p-6 text-center">
-                  <p className="text-gray-400 text-sm">
-                    No chapters found.
-                  </p>
+                  <p className="text-gray-400 text-sm">No chapters found.</p>
                 </div>
               )}
             </div>
